@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClearCV | AI Resume Analyzer</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b1020;
+            color: #f4f6ff;
+        }
+
+        .container {
+            width: min(900px, 92%);
+            margin: 55px auto;
+        }
+
+        header { text-align: center; margin-bottom: 35px; }
+
+        .logo {
+            font-size: 30px;
+            font-weight: bold;
+            color: #8b9cff;
+        }
+
+        h1 { font-size: clamp(30px, 6vw, 48px); margin-bottom: 12px; }
+
+        .subtitle { color: #aab2cc; line-height: 1.6; }
+
+        .panel {
+            background: #151c31;
+            border: 1px solid #293451;
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 22px;
+        }
+
+        label { display: block; margin-bottom: 12px; font-weight: bold; }
+
+        textarea, input[type="file"] {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #35415e;
+            background: #0d1427;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        textarea { min-height: 170px; resize: vertical; }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            border: 0;
+            border-radius: 10px;
+            background: #7185ff;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled { opacity: .6; cursor: wait; }
+
+        .result { display: none; }
+
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #8b9cff;
+            margin: 12px 0;
+        }
+
+        .result h3 { color: #9eafff; margin-top: 24px; }
+
+        .result p, .result li { color: #d4daeb; line-height: 1.7; }
+
+        .error { color: #ff9a9a; margin-top: 15px; }
+
+        footer {
+            text-align: center;
+            color: #7f8aa8;
+            font-size: 13px;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <header>
+            <div class="logo">ClearCV AI</div>
+            <h1>Make Your Resume Better.</h1>
+            <p class="subtitle">
+                Upload your resume and get AI-powered feedback,
+                improvement suggestions and a resume score.
+            </p>
+        </header>
+
+        <section class="panel">
+            <form id="resumeForm">
+                <label for="resume">Upload your resume (PDF)</label>
+                <input id="resume" name="resume"
+                       type="file" accept=".pdf,application/pdf" required>
+
+                <label for="job">Target job description</label>
+                <textarea id="job" name="job_description"
+                    placeholder="Paste the job description here..."></textarea>
+
+                <button id="analyzeBtn" type="submit">
+                    Analyze My Resume
+                </button>
+                <p id="error" class="error"></p>
+            </form>
+        </section>
+
+        <section id="result" class="panel result">
+            <h2>Analysis Results</h2>
+            <div class="score" id="score">--/100</div>
+            <p id="summary"></p>
+
+            <h3>Strengths</h3>
+            <ul id="strengths"></ul>
+
+            <h3>Areas to Improve</h3>
+            <ul id="improvements"></ul>
+
+            <h3>Missing Keywords</h3>
+            <ul id="keywords"></ul>
+
+            <h3>Suggested Actions</h3>
+            <ul id="actions"></ul>
+        </section>
+
+        <footer>
+            ClearCV AI — Resume feedback assistant.
+            AI suggestions may need human review.
+        </footer>
+    </main>
+
+    <script>
+        const form = document.getElementById("resumeForm");
+        const button = document.getElementById("analyzeBtn");
+        const errorBox = document.getElementById("error");
+        const resultBox = document.getElementById("result");
+
+        function fillList(id, items) {
+            const list = document.getElementById(id);
+            list.innerHTML = "";
+
+            (Array.isArray(items) ? items : []).forEach(item => {
+                const li = document.createElement("li");
+                li.textContent = String(item);
+                list.appendChild(li);
+            });
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            errorBox.textContent = "";
+            resultBox.style.display = "none";
+            button.disabled = true;
+            button.textContent = "Analyzing...";
+
+            try {
+                const response = await fetch("/analyze", {
+                    method: "POST",
+                    body: new FormData(form)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Analysis failed.");
+                }
+
+                document.getElementById("score").textContent =
+                    `${data.score}/100`;
+
+                document.getElementById("summary").textContent =
+                    data.summary || "Analysis completed.";
+
+                fillList("strengths", data.strengths);
+                fillList("improvements", data.improvements);
+                fillList("keywords", data.missing_keywords);
+                fillList("actions", data.suggested_actions);
+
+                resultBox.style.display = "block";
+                resultBox.scrollIntoView({ behavior: "smooth" });
+
+            } catch (error) {
+                errorBox.textContent = error.message ||
+                    "Something went wrong. Please try again.";
+            } finally {
+                button.disabled = false;
+                button.textContent = "Analyze My Resume";
+            }
+        });
+    </script>
+</body>
+</html>
