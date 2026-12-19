@@ -164,10 +164,18 @@ def analyze():
 
         return jsonify(result)
 
-    except requests.RequestException:
-        return jsonify({
-            "error": "AI service unavailable. Check API configuration."
-        }), 502
+    except requests.RequestException as e:
+    response = getattr(e, "response", None)
+
+    app.logger.error(
+        "Gemini API failed. Status: %s, Details: %s",
+        getattr(response, "status_code", "Unknown"),
+        getattr(response, "text", "No response")[:1000]
+    )
+
+    return jsonify({
+        "error": "Gemini API request failed. Check Render logs."
+    }), 502
 
     except Exception:
         app.logger.exception("Resume analysis failed")
