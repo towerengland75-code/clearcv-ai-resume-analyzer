@@ -13,7 +13,7 @@ app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 logging.basicConfig(level=logging.INFO)
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 GEMINI_URL = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
@@ -38,21 +38,19 @@ def extract_pdf_text(file):
         document.close()
 
         if not text.strip():
-            raise ValueError(
-                "No readable text found. Please upload a text-based PDF."
-            )
+            raise ValueError("No readable text found in this PDF.")
 
         return text[:15000]
 
     except ValueError:
         raise
     except Exception:
-        raise ValueError("Could not read this PDF. Please try another file.")
+        raise ValueError("Could not read this PDF.")
 
 
 def analyze_with_gemini(resume_text, job_description):
     if not GEMINI_API_KEY:
-        raise RuntimeError("Gemini API key is missing in Render settings.")
+        raise RuntimeError("Gemini API key missing in Render settings.")
 
     prompt = f"""
 You are a professional resume reviewer.
@@ -73,9 +71,8 @@ Return ONLY valid JSON with these exact fields:
 Rules:
 - Score must be between 0 and 100.
 - Be honest and constructive.
-- Do not invent qualifications or experience.
-- If no job description is provided, give a general resume review.
-- Keep each list concise.
+- Never invent qualifications.
+- If no job description is provided, give a general review.
 
 RESUME:
 {resume_text}
@@ -113,27 +110,21 @@ JOB DESCRIPTION:
 
         if response.status_code != 200:
             app.logger.error(
-                "Gemini returned HTTP %s: %s",
+                "Gemini HTTP %s: %s",
                 response.status_code,
-                response.text[:1000]
+                response.text[:1500]
             )
 
-            if response.status_code == 400:
-                raise RuntimeError("Gemini rejected the request.")
+            if response.status_code == 401:
+                raise RuntimeError("Invalid Gemini API key.")
             elif response.status_code == 403:
-                raise RuntimeError(
-                    "Gemini API access denied. Check your API key."
-                )
+                raise RuntimeError("Gemini API access denied.")
+            elif response.status_code == 404:
+                raise RuntimeError("Gemini model not found.")
             elif response.status_code == 429:
-                raise RuntimeError(
-                    "Gemini API quota or rate limit reached."
-                )
-            elif response.status_code in (401,):
-                raise RuntimeError("Gemini API key is invalid.")
+                raise RuntimeError("Gemini quota or rate limit reached.")
             else:
-                raise RuntimeError(
-                    "Gemini service returned an error."
-                )
+                raise RuntimeError("Gemini service returned an error.")
 
         result = response.json()
 
@@ -171,12 +162,12 @@ JOB DESCRIPTION:
         return analysis
 
     except requests.Timeout:
-        raise RuntimeError("Gemini request timed out. Try again.")
+        raise RuntimeError("Gemini request timed out.")
     except requests.RequestException:
         app.logger.exception("Gemini connection error")
         raise RuntimeError("Could not connect to Gemini.")
     except json.JSONDecodeError:
-        raise RuntimeError("Gemini returned an invalid analysis.")
+        raise RuntimeError("Gemini returned invalid JSON.")
     except (KeyError, IndexError, TypeError):
         raise RuntimeError("Unexpected Gemini response format.")
 
@@ -218,7 +209,7 @@ def analyze():
     except Exception:
         app.logger.exception("Unexpected application error")
         return jsonify({
-            "error": "Unexpected server error. Please try again."
+            "error": "Unexpected server error."
         }), 500
 
 
