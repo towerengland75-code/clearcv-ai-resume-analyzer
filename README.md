@@ -1,65 +1,39 @@
+ClearCV AI — Resume Analyzer
 
-# ClearCV AI — Resume Analyzer
+An AI-powered web application designed to help users analyze and improve their resumes.
 
-An AI-powered resume analyzer that helps job seekers improve their resumes using Google's Gemini AI.
+🚀 Live Demo
 
-## Features
+"Try ClearCV AI" (https://clearcv-ai.onrender.com/)
 
-- Upload PDF resumes
-- Extract resume text
-- Analyze resume content using AI
-- Generate a resume score
-- Identify strengths and weaknesses
-- Find missing job-related keywords
-- Suggest actionable improvements
+🎯 Project Overview
 
-## Tech Stack
+ClearCV AI explores how artificial intelligence can make resume evaluation more accessible and help users present their skills and experience more effectively.
 
-- Python
-- Flask
-- Google Gemini API
-- PyMuPDF
-- HTML
-- CSS
-- JavaScript
+✨ Project Goals
 
-## Project Structure
+- Simplify resume analysis.
+- Explore AI-assisted feedback.
+- Make resume improvement more accessible.
+- Build a practical application using modern web technologies.
 
-```text
-ClearCV/
-├── app.py
-├── requirements.txt
-├── .env.example
-├── .gitignore
-├── README.md
-└── templates/
-    └── index.html
-```
+🛠️ Technology
 
-## Setup
+This project demonstrates web application development and the integration of AI-powered functionality.
 
-1. Install dependencies:
+🌱 What I Learned
 
-   pip install -r requirements.txt
+- Building and deploying a web application.
+- Designing a user-facing software product.
+- Exploring practical applications of artificial intelligence.
+- Turning an idea into a working project.
 
-2. Set your Gemini API key as an environment variable:
+👨‍💻 Creator
 
-   GEMINI_API_KEY=your_api_key
+Aayush Rangotha
 
-3. Start the application:
+Engineering applicant | Interested in AI, software development and technology.
 
-   python app.py
+---
 
-4. Open the local address displayed by Flask.
-
-## Security
-
-Never commit your real API key to GitHub.
-
-## Disclaimer
-
-AI-generated resume feedback may contain errors. Review suggestions before using them.
-
-## Author
-
-Built as an AI application development portfolio project.
+This is an independent learning project. AI-generated feedback should be reviewed by the user.
